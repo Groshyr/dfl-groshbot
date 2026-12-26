@@ -6,10 +6,11 @@ from pathlib import Path
 
 import feed
 import registry
+import service
 import watch
 
 if __name__ == "__main__":
-    cfg = json.loads(Path("local/config.json").read_text(encoding="utf-8"))
+    cfg = service.load("local/config.json")
     data = feed.decode(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))
     doc = registry.parse(
         Path(sys.argv[2]).read_text(encoding="utf-8-sig"), cfg["ags_offset"]
@@ -27,4 +28,4 @@ if __name__ == "__main__":
         len(json.loads(doc)["permits"]),
     )
     for label, systems in cfg["areas"].items():
-        print(label, *watch.report(db, t, systems)[1:], sep="\n")
+        print(label, *watch.online(db, t, systems)[1][2:], sep="\n")

@@ -17,6 +17,7 @@ urls = {
 
 
 def snapshot(page, kind, offset):
+    asked = int(time.time())
     response = page.goto(urls[kind], wait_until="domcontentloaded", timeout=30000)
     if (
         not response
@@ -32,11 +33,12 @@ def snapshot(page, kind, offset):
             watch.observe(db, data, int(time.time()), [])
         finally:
             db.close()
-        text = json.dumps(data)
     else:
-        text = registry.parse(html, offset)
+        data = json.loads(registry.parse(html, offset))
+        # The bot orders registry versions by request time, not by file date.
+        data["fetched_at"] = asked
     temp = root / (kind + ".tmp")
-    temp.write_text(text, encoding="utf-8")
+    temp.write_text(json.dumps(data), encoding="utf-8")
     temp.replace(root / (kind + ".json"))
 
 
@@ -54,6 +56,9 @@ if __name__ == "__main__":
             if time.monotonic() >= due:
                 snapshot(page, "registry", offset)
                 due = time.monotonic() + 1800
-            snapshot(page, "online", offset)
-            print("Updated online snapshot", time.strftime("%H:%M:%S"))
+            try:
+                snapshot(page, "online", offset)
+                print("Updated online snapshot", time.strftime("%H:%M:%S"))
+            except watch.Stale:
+                print("Forum returned an outdated snapshot", time.strftime("%H:%M:%S"))
             time.sleep(60)
