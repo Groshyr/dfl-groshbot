@@ -4,7 +4,7 @@ Fork of darklab8/fl-darkbot (Go Discord bot) with a separate Python module in `g
 
 ## Licence gate
 
-- `LICENSE` and `README.md` forbid processing the original code with neural networks unless its author permits it explicitly. The author, darkwind, permitted the use of the Go bot for this fork in a message relayed by the fork owner in December 2026. Read and change upstream code only as far as a task needs.
+- `LICENSE` and `README.md` forbid processing the original code with neural networks unless its author permits it explicitly. The author, darkwind, gave the fork owner that permission for this fork, AI processing included, as the owner confirmed in December 2026. Read and change upstream code only as far as a task needs.
 - Keep the original author's attribution and the link to the licence.
 
 ## GN module
