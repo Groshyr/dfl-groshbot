@@ -12,3 +12,7 @@ infra/kubernetes/production/.terraform/
 infra/tf/production/.terraform/
 infra/tf/repo/.terraform/
 infra/tf/staging/.terraform/
+
+gn/local/
+gn/.env*
+gn/.venv/

@@ -1,0 +1,6 @@
+{
+  "guild":"0", "archive_roles":[], "border_roles":[],
+  "areas":{"Gallia":["Ile-de-France","Burgundy","Champagne","Languedoc","Orleanais","Picardy"],"Border":["Tau-23","Languedoc"]},
+  "routes":[["Tau-23","Languedoc"]],
+  "ags_offset":1274, "prefixes":[]
+}
