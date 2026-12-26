@@ -45,7 +45,7 @@ class Poller:
         }
 
     def remote(self, kind):
-        return self.sources[kind].startswith("https://")
+        return self.sources[kind].startswith(("https://", "http://"))
 
     def site(self, kind):
         return urlsplit(self.sources[kind]).hostname if self.remote(kind) else None

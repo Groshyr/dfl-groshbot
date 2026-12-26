@@ -59,6 +59,7 @@ type process struct {
 // Client keeps one child process alive and matches replies to requests.
 type Client struct {
 	dir, python string
+	players     string
 	readyTime   time.Duration
 	pause       time.Duration
 
@@ -97,7 +98,7 @@ func (c *Client) serve(ctx context.Context) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, c.python, "bridge.py")
-	cmd.Dir, cmd.Env, cmd.Stderr = c.dir, childEnv(os.Environ()), os.Stderr
+	cmd.Dir, cmd.Env, cmd.Stderr = c.dir, childEnv(os.Environ(), c.players), os.Stderr
 	cmd.WaitDelay = 5 * time.Second
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -244,14 +245,21 @@ func (c *Client) Do(ctx context.Context, req Request) (Reply, error) {
 
 // childEnv passes GN settings and what Python needs to start. The bot has its own
 // secrets under names this package does not know, so everything else is left out.
-func childEnv(all []string) []string {
+func childEnv(all []string, players string) []string {
 	var env []string
+	if os.Getenv("GN_ONLINE") == "" && players != "" {
+		env = append(env, "GN_ONLINE="+players)
+	}
 	for _, pair := range all {
-		name, _, _ := strings.Cut(pair, "=")
+		name, value, _ := strings.Cut(pair, "=")
 		name = strings.ToUpper(name)
 		switch name {
 		case "GN_TOKEN":
 			continue
+		case "GN_ONLINE":
+			if value != "" {
+				env = append(env, pair)
+			}
 		case "PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE",
 			"LANG", "LC_ALL", "SSL_CERT_FILE", "SSL_CERT_DIR":
 			env = append(env, pair)

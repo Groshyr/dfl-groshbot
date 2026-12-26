@@ -36,9 +36,10 @@ var commands = func() map[string]bool {
 
 // Attach serves the gn-* commands of a bot until ctx ends. Call it once per process.
 // dir is this directory at run time, an empty one turns the module off. An empty
-// python means the virtual environment inside dir.
+// python means the virtual environment inside dir. players is the address of the
+// players online API, used unless GN_ONLINE names another source.
 // It never registers commands: that is done once with commands.py.
-func Attach(ctx context.Context, s *discordgo.Session, dir, python string) {
+func Attach(ctx context.Context, s *discordgo.Session, dir, python, players string) {
 	if dir == "" {
 		return
 	}
@@ -53,6 +54,7 @@ func Attach(ctx context.Context, s *discordgo.Session, dir, python string) {
 		}
 	}
 	client := newClient(dir, python)
+	client.players = players
 	go client.run(ctx)
 	s.AddHandler(func(s *discordgo.Session, i *discordgo.InteractionCreate) {
 		if ours(i.Interaction) {

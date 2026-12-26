@@ -50,7 +50,7 @@ func Run() {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	gn.Attach(ctx, dg, settings.Env.GnDir, settings.Env.GnPython)
+	gn.Attach(ctx, dg, settings.Env.GnDir, settings.Env.GnPython, settings.Env.ScrappyPlayerUrl)
 
 	is_with_intents := true
 	if is_with_intents {

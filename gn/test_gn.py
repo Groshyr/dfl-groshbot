@@ -515,6 +515,33 @@ class TestPoller(WatchCase):
         self.assertIn("online update failing", log.getvalue())
         self.assertEqual(watch.stamp(self.db, "online"), self.t)
 
+    def test_players_api(self):
+        # The format Darkbot reads: lower case keys and time in game like 1h50 or 58m.
+        def reply(t, system, played):
+            player = {
+                "time": played,
+                "name": "Example",
+                "system": system,
+                "region": "Border Worlds",
+            }
+            stamp = dt.datetime.fromtimestamp(t, dt.UTC).strftime("%Y-%m-%dT%H:%M:%S")
+            data = {"error": None, "players": [player], "timestamp": stamp}
+            return net.Reply(200, json.dumps(data))
+
+        for played, expected in (("1h00", 1), ("1m", 0)):
+            with self.subTest(played=played):
+                self.setUp()
+                poller = self.poller(GN_ONLINE="http://api.test/players?key=x")
+                replies = [
+                    reply(self.t, "Tau-23", "59m"),
+                    reply(self.t + 60, "Languedoc", played),
+                ]
+                with patch.object(net, "request", AsyncMock(side_effect=replies)):
+                    asyncio.run(poller.online())
+                    self.now += 60
+                    asyncio.run(poller.online())
+                self.assertEqual(self.count(), expected)
+
     def test_restart_respects_interval(self):
         poller = self.poller(GN_REGISTER="https://forum.test/")
         with patch.object(net, "request", AsyncMock()) as get:

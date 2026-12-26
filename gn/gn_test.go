@@ -166,6 +166,25 @@ func TestRepliesOutOfOrderAndNoSecrets(t *testing.T) {
 	both.Wait()
 }
 
+func TestPlayersAddress(t *testing.T) {
+	for _, c := range []struct{ own, players, want string }{
+		{"", "https://api.test/", "GN_ONLINE=https://api.test/"},
+		{"local/online.json", "https://api.test/", "GN_ONLINE=local/online.json"},
+		{"", "", ""},
+	} {
+		t.Setenv("GN_ONLINE", c.own)
+		var got []string
+		for _, pair := range childEnv(os.Environ(), c.players) {
+			if strings.HasPrefix(pair, "GN_ONLINE=") {
+				got = append(got, pair)
+			}
+		}
+		if strings.Join(got, ",") != c.want {
+			t.Error(c, got)
+		}
+	}
+}
+
 func TestReplyBeforeExitIsDelivered(t *testing.T) {
 	for range 10 { // a fresh client each time, the restart pause grows
 		c := start(t, "normal")
