@@ -820,6 +820,21 @@ class TestBridge(unittest.TestCase):
         reply = json.loads(out.getvalue().splitlines()[1])
         self.assertEqual((reply["request_id"], reply["code"]), ("r1", "internal"))
 
+    def test_blocked_module_ends_with_its_parent(self):
+        code = (
+            "import asyncio, io, time, bridge\n"
+            "bridge.GRACE = 0.2\n"
+            "class Core:\n"
+            "    async def run(self):\n"
+            "        await asyncio.sleep(0.1)\n"
+            "        time.sleep(60)\n"
+            "asyncio.run(bridge.serve(Core(), io.BytesIO(), io.BytesIO()))\n"
+        )
+        child = subprocess.run(
+            [sys.executable, "-c", code], cwd=HERE, check=False, timeout=30
+        )
+        self.assertIn(child.returncode, (0, 1))
+
     def test_two_processes_and_restart(self):
         first, second = self.start(), self.start()
         for child in (first, second):

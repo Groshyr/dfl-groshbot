@@ -5,7 +5,9 @@ Holds no Discord token and opens no port. Ends when the parent closes stdin.
 
 import asyncio
 import json
+import os
 import sys
+import threading
 
 import service
 
@@ -20,6 +22,9 @@ async def serve(core, stdin, stdout):
     loop = asyncio.get_running_loop()
     updates = asyncio.create_task(core.run())
     requests = set()
+    # The parent is gone after EOF, so a blocked event loop must not keep us alive.
+    deadline = threading.Timer(2 * GRACE, os._exit, (1,))
+    deadline.daemon = True
 
     def send(message):
         stdout.write(json.dumps(message).encode() + b"\n")
@@ -27,6 +32,8 @@ async def serve(core, stdin, stdout):
 
     def read():
         line = stdin.readline(LINE_LIMIT + 1)
+        if not line:
+            deadline.start()
         if len(line) <= LINE_LIMIT:
             return line
         while line and not line.endswith(b"\n"):
@@ -60,6 +67,7 @@ async def serve(core, stdin, stdout):
     for task in (updates, *requests):
         task.cancel()
     await asyncio.gather(updates, *requests, return_exceptions=True)
+    deadline.cancel()
 
 
 if __name__ == "__main__":

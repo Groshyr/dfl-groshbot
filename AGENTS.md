@@ -4,13 +4,14 @@ Fork of darklab8/fl-darkbot (Go Discord bot) with a separate Python module in `g
 
 ## Licence gate
 
-- `LICENSE` and `README.md` forbid processing the original code with neural networks unless its author permits it explicitly. Without that permission do not read, quote or edit anything outside `gn/`, except `LICENSE`, `README.md` and this file.
+- `LICENSE` and `README.md` forbid processing the original code with neural networks unless its author permits it explicitly. The author, darkwind, permitted the use of the Go bot for this fork in a message relayed by the fork owner in December 2026. Read and change upstream code only as far as a task needs.
 - Keep the original author's attribution and the link to the licence.
 
 ## GN module
 
 - `gn/README.md` is the authority for the bridge contract, configuration, migration and rollback.
 - `service.py` holds the four operations and must not import discord. `bridge.py` (child process) and `run.py` (standalone bot) are thin adapters over it.
+- `client.go` and `discord.go` are the Go side: they run `bridge.py` and answer `gn-*` interactions. `app/listener` calls `gn.Attach`, `app/settings` reads `GN_DIR` and `GN_PYTHON`. An empty `GN_DIR` must leave Darkbot unchanged.
 - `commands.json` defines command names and argument limits for Discord and for request validation. Do not repeat them in code.
 - Register commands one by one through `commands.py`. Never use bulk overwrite or `tree.sync`.
 - Check roles before reading data, searching or calling a model. Missing configuration denies access.
@@ -19,6 +20,11 @@ Fork of darklab8/fl-darkbot (Go Discord bot) with a separate Python module in `g
 - Tests use synthetic data only: no keys, real player names, forum pages or network.
 
 ## Commands
+
+Go, version from `go.mod`, run in the root:
+
+- Test: `go test ./gn`, with `GN_TEST_PYTHON` set to the Python below it also runs the real module
+- Vet: `go vet ./gn ./app/listener ./app/settings`
 
 Python 3.12, run inside `gn/`:
 

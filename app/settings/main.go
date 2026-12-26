@@ -33,6 +33,9 @@ type DarkbotEnv struct {
 	PlayerViewDeprecated bool
 	PrometheuserOn       bool
 	IsExperimental       bool
+
+	GnDir    string
+	GnPython string
 }
 
 var Env DarkbotEnv
@@ -72,6 +75,10 @@ func LoadEnv(envs *enverant.Enverant) {
 
 		PrometheuserOn:       envs.GetBoolOr("PROMETHEUSER_ON", true),
 		PlayerViewDeprecated: true,
+
+		// Fleet commands of the gn module, off while the directory is empty
+		GnDir:    envs.GetStrOr("GN_DIR", ""),
+		GnPython: envs.GetStrOr("GN_PYTHON", ""),
 	}
 	Workdir = filepath.Dir(filepath.Dir(utils_os.GetCurrentFolder().ToString()))
 	Dbpath = NewDBPath(Env.ConfiguratorDbname)

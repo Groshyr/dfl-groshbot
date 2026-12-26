@@ -5,6 +5,7 @@ Interacting with Discord API
 package listener
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"github.com/darklab8/fl-darkbot/app/settings"
 	"github.com/darklab8/fl-darkbot/app/settings/logus"
 	"github.com/darklab8/fl-darkbot/app/settings/types"
+	"github.com/darklab8/fl-darkbot/gn"
 
 	"github.com/darklab8/go-utils/utils"
 
@@ -45,6 +47,10 @@ func Run() {
 			registerOnce.Do(func() { registerSlashCommands(s) })
 		})
 	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	gn.Attach(ctx, dg, settings.Env.GnDir, settings.Env.GnPython)
 
 	is_with_intents := true
 	if is_with_intents {

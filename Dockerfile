@@ -15,6 +15,7 @@ FROM dependencies AS build
 RUN mkdir data
 COPY main.go ./
 COPY app app
+COPY gn/*.go gn/commands.json gn/
 ENV GOCACHE=/root/.cache/go-build
 ARG BUILD_VERSION
 RUN --mount=type=cache,target="/root/.cache/go-build" go build -ldflags "-X github.com/prometheus/common/version.Version=${BUILD_VERSION}" -v -o main main.go
